@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+Cache individual and batched reads, invalidate changed values and compose memory and Redis backends.
+
+## Earlier releases
+
+
 ## 0.1.2
 
 - Select a single value with `cache.cached(value=...)`.

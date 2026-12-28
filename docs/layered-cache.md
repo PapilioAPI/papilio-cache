@@ -1,5 +1,7 @@
 # Layered cache
 
+> Development checkout · [Install from source](../README.md#install-from-source) first. Use the matching checkout for any Papilio package named in the examples.
+
 ```sh
 python -m pip install 'papilio-cache[layered]'
 ```

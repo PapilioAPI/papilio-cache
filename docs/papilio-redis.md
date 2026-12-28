@@ -1,5 +1,7 @@
 # Cache a module's result with Papilio Redis
 
+> Development checkout · [Install from source](../README.md#install-from-source) first. Use the matching checkout for any Papilio package named in the examples.
+
 Install the JSON decorator extra. It includes Papilio Redis.
 
 ```sh
