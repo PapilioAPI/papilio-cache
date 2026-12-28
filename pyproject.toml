@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "papilio-cache"
-version = "0.1.2"
+version = "0.1.0.dev0"
 description = "Typed memory, Redis, and layered caching for Python applications"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,14 +21,13 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/amupouya/papilio-cache"
-Documentation = "https://github.com/amupouya/papilio-cache/tree/main/docs"
-Issues = "https://github.com/amupouya/papilio-cache/issues"
-Releases = "https://github.com/amupouya/papilio-cache/releases"
+Source = "https://github.com/PapilioAPI/papilio-cache"
+Documentation = "https://github.com/PapilioAPI/papilio-cache/tree/main/docs"
+Issues = "https://github.com/PapilioAPI/papilio-cache/issues"
 
 [project.optional-dependencies]
 memory = ["async-lru>=2.4,<3", "cachetools>=8,<9"]
-redis = ["papilio-redis>=0.1.0,<0.2"]
+redis = ["papilio-redis==0.1.0.dev0"]
 redis-json = ["papilio-cache[redis]", "orjson>=3.11,<4", "pydantic>=2.11,<3"]
 layered = ["papilio-cache[memory,redis]"]
 dishka = ["dishka>=1.8,<2"]
@@ -50,7 +49,7 @@ dev = [
 packages = ["papilio_cache"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["assets", "benchmarks", "docs", "tests", "scripts", "papilio_cache", "pyproject.toml", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "README.md", "README.fa.md"]
+only-include = ["papilio_cache", "tests", "docs", "assets", "benchmarks", "scripts", "typings", "CHANGELOG.md", "LICENSE", "README.md", "README.fa.md", "SECURITY.md", "CONTRIBUTING.md", "ARCHITECTURE.md", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

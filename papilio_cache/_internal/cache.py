@@ -21,9 +21,14 @@ from typing import (
     overload,
 )
 
-from ._batch import Batch, batch_signature
+from ._batch import Batch, BatchKeys
 from ._decorators import DEFAULT
-from ._key import KeyValue, automatic_key, encode_key, explicit_key
+from ._key import (
+    KeyValue,
+    automatic_key,
+    encode_key,
+    explicit_key,
+)
 from ._missing import MISSING, Missing
 from .backend import CacheBackend
 from .redis.json import JsonCodec
@@ -207,16 +212,17 @@ class Cache:
         def decorate(
             load: Callable[P, Awaitable[Any]],
         ) -> Callable[P, Coroutine[object, object, dict[Any, Any]]]:
-            public, offset = batch_signature(load)
-            selector = automatic_key(load) if key is None else explicit_key(key, load)
+            batch_keys = BatchKeys(load, key)
+            offset = batch_keys.offset
             loader: Callable[..., Awaitable[Any]] = load
 
             @wraps(load)
             async def wrapped(*args: P.args, **kwargs: P.kwargs) -> dict[Any, Any]:
                 positional: tuple[object, ...] = args
                 keywords: Mapping[str, object] = kwargs
+                bound = None
                 if len(positional) <= offset:
-                    bound = public.bind(*args, **kwargs)
+                    bound = batch_keys.signature.bind(*args, **kwargs)
                     bound.apply_defaults()
                     positional = cast(tuple[object, ...], bound.args)
                     keywords = cast(Mapping[str, object], bound.kwargs)
@@ -233,14 +239,7 @@ class Cache:
                     loaded = result if value is None else value(result)
                     return {item: loaded[item] for item in unique if item in loaded}
 
-                keys: dict[Any, str] = {}
-                for item in unique:
-                    raw_key = selector((*head, item, *tail), keywords)
-                    keys[item] = (
-                        cast(str, raw_key)
-                        if key is None
-                        else "key:" + encode_key(raw_key)
-                    )
+                keys = batch_keys.encode(unique, positional, keywords, bound)
                 encoded_keys = keys.values()
                 selected = tuple(encoded_keys)
                 values = await backend.get_many(selected)

@@ -1,6 +1,6 @@
 from collections.abc import Callable, Mapping
 from hashlib import blake2b
-from inspect import Parameter, signature
+from inspect import BoundArguments, Parameter, signature
 from math import isfinite
 from string import Formatter
 from typing import TypeAlias, cast
@@ -53,6 +53,22 @@ def receiver_offset(function: Callable[..., object], first: str | None, /) -> in
     )
 
 
+def call_prefix(function: Callable[..., object]) -> str:
+    return f"call:{function.__module__}.{function.__qualname__}:"
+
+
+def arguments(bound: BoundArguments, offset: int, variadic: bool) -> tuple[object, ...]:
+    """Normalize defaults and keyword order once per call, including batch reads."""
+    ordered = bound.arguments.values()
+    values = tuple(ordered)[offset:]
+    if variadic:
+        # The order of **kwargs is visible to the loader.
+        extra = cast(dict[str, object], values[-1])
+        extra_items = extra.items()
+        return (*values[:-1], tuple(extra_items))
+    return values
+
+
 def automatic_key(function: Callable[..., object], /) -> Key:
     public = signature(function)
     members = public.parameters.values()
@@ -65,7 +81,7 @@ def automatic_key(function: Callable[..., object], /) -> Key:
         for param in parameters
     )
     variadic_keywords = any(param.kind is Parameter.VAR_KEYWORD for param in parameters)
-    prefix = f"call:{function.__module__}.{function.__qualname__}:"
+    prefix = call_prefix(function)
 
     def render(args: tuple[object, ...], kwargs: Mapping[str, object]) -> str:
         if positional and not kwargs and len(args) == len(parameters):
@@ -73,13 +89,7 @@ def automatic_key(function: Callable[..., object], /) -> Key:
         else:
             bound = public.bind(*args, **kwargs)
             bound.apply_defaults()
-            arguments = bound.arguments.values()
-            values = tuple(arguments)[receiver:]
-            if variadic_keywords:
-                # The order of **kwargs is visible to the loader.
-                extra = cast(dict[str, object], values[-1])
-                extra_items = extra.items()
-                values = (*values[:-1], tuple(extra_items))
+            values = arguments(bound, receiver, variadic_keywords)
         return prefix + encode_key(values)
 
     return render

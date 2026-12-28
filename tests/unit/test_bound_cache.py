@@ -293,3 +293,28 @@ def test_failed_invalidation_keeps_cached_rows() -> None:
 
     run(use_cache())
     assert loads == [1]
+
+
+def test_batch_keys_share_defaults_and_preserve_extra_keyword_order() -> None:
+    cache = Cache()
+    backend = AsyncMemoryCache[object](max_entries=20)
+    loads: list[tuple[int, ...]] = []
+
+    class Reader:
+        @cache.cache_many()
+        async def read(
+            self, ids: Sequence[int], *, scale: int = 2, **options: int
+        ) -> dict[int, int]:
+            loads.append(tuple(ids))
+            return {i: scale * i for i in ids}
+
+    async def exercise() -> None:
+        reader = Reader()
+        with cache.bind(backend):
+            assert await reader.read([1, 2], x=1, y=2) == {1: 2, 2: 4}
+            assert await reader.read(ids=[2, 3], scale=2, x=1, y=2) == {2: 4, 3: 6}
+            assert await reader.read([1], y=2, x=1) == {1: 2}
+            assert await reader.read([2], scale=3, x=1, y=2) == {2: 6}
+
+    run(exercise())
+    assert loads == [(1, 2), (3,), (1,), (2,)]
