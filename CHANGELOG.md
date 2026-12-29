@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 0.0.1
 
 Cache individual and batched reads, invalidate changed values and compose memory and Redis backends.
 
