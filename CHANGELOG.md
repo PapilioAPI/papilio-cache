@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 Cache individual and batched reads, invalidate changed values and compose memory and Redis backends.
 
